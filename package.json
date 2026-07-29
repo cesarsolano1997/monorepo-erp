@@ -1,0 +1,16 @@
+{
+  "name": "erp-academico",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "shell",
+    "microfrontends/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace shell",
+    "build": "bash scripts/build-all.sh",
+    "build:shell": "npm run build --workspace shell",
+    "preview": "npm run preview --workspace shell"
+  }
+}

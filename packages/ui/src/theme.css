@@ -1,0 +1,408 @@
+/* ============================================================================
+   ERP Académico — sistema visual compartido.
+   Lo importan la shell y CADA microfrontend (así un remote se ve igual montado
+   en la shell que en aislamiento). No depende de Tailwind: son variables CSS y
+   clases semánticas; Tailwind se sigue usando para layout puntual.
+
+   Dirección: libro de registro académico — papel de ledger, reglas finas,
+   tipografía de formulario, un único acento (sello institucional).
+   ========================================================================== */
+
+:root {
+  /* Color — 6 valores. No añadir más sin quitar uno. */
+  --paper: #e9ede4; /* lienzo: papel de registro */
+  --surface: #fbfcf9; /* hoja: fondo de contenido */
+  --band: #f1f4ec; /* banda alterna de ledger */
+  --ink: #1a211b; /* texto principal */
+  --ink-soft: #55624f; /* texto secundario, etiquetas */
+  --rule: #c7d0c1; /* reglas y bordes */
+  --seal: #7a2f2b; /* sello: acción primaria, activo, urgente */
+  --ochre: #8a5d12; /* único estado extra: aviso */
+
+  /* Tipografía */
+  --font-display: 'Archivo Narrow', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* Escala de tipo (1.25) */
+  --t-xs: 0.6875rem; /* 11px — etiquetas de formulario */
+  --t-sm: 0.8125rem; /* 13px — datos, tablas */
+  --t-base: 0.9375rem; /* 15px — cuerpo */
+  --t-lg: 1.25rem; /* 20px — título de módulo */
+  --t-xl: 1.75rem; /* 28px — título de pantalla */
+  --t-2xl: 2.5rem; /* 40px — acceso */
+
+  --rail-w: 15rem;
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+html {
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--t-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+/* Foco visible en todo control. Nunca quitar. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--seal);
+  color: var(--surface);
+}
+
+/* --- Piezas -------------------------------------------------------------- */
+
+/* Etiqueta estructural: encima de un dato, un campo o una sección. */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Dato literal: folio, ruta, código, periodo. Todo lo que se dicta por teléfono. */
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hoja: superficie de trabajo sobre el papel. Sin radio — es una hoja. */
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+/* Cabecera de módulo. La firma del sistema: todo microfrontend abre con esta
+   línea, así la shell y los remotes leen como un mismo documento. */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding: 1.25rem 1.75rem 0.875rem;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(var(--band), var(--surface));
+}
+
+.masthead h1 {
+  font-size: var(--t-lg);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.masthead .code {
+  color: var(--ink-soft);
+}
+
+.masthead .masthead-meta {
+  margin-left: auto;
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+.masthead + .module-body {
+  padding: 1.75rem;
+}
+
+/* Índice de módulos (shell). Columna en escritorio, tira en móvil. */
+.rail {
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (min-width: 768px) {
+  .rail {
+    border-bottom: 0;
+    border-right: 1px solid var(--rule);
+  }
+}
+
+.rail-item {
+  flex: none;
+  padding: 0.4rem 0.75rem;
+  border-left: 3px solid transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.rail-item:hover {
+  background: var(--band);
+  color: var(--ink);
+}
+
+/* Activo: la pestaña del expediente abierto. */
+.rail-item[data-active] {
+  border-left-color: var(--seal);
+  background: var(--band);
+  color: var(--ink);
+}
+
+/* Sello: el periodo vigente, estampado. Se usa UNA vez por pantalla. */
+.stamp {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--seal);
+  color: var(--seal);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-sm);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover {
+  background: var(--band);
+  border-color: var(--ink-soft);
+}
+
+.btn-seal {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fff;
+}
+
+.btn-seal:hover {
+  background: #66211e;
+  border-color: #66211e;
+}
+
+/* Campo de formulario: línea de base, como en una ficha impresa. */
+.field {
+  display: block;
+}
+
+.field > .eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* El renglón del campo. La regla vive aquí y no en el control, para que el
+   prefijo, el control y el sufijo compartan una sola línea de base — como los
+   afijos impresos de una ficha ("N.º ____", "____ créditos"). */
+.field-control {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  transition: box-shadow 120ms ease, background-color 120ms ease;
+}
+
+/* El subrayado engorda con box-shadow, no con border: así el campo no salta
+   1px al recibir el foco. */
+.field-control:focus-within {
+  background: var(--band);
+  box-shadow: inset 0 -2px 0 var(--seal);
+}
+
+/* Anillo de foco solo para teclado; el subrayado ya marca el foco de puntero. */
+.field-control:has(:focus-visible) {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+.field-control input,
+.field-control select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-base);
+}
+
+.field-control input:focus,
+.field-control select:focus {
+  outline: 0;
+}
+
+.field-control input::placeholder {
+  color: color-mix(in srgb, var(--ink-soft) 55%, transparent);
+}
+
+/* Prefijo y sufijo: parte del formulario impreso, no del dato. */
+.affix {
+  flex: none;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  white-space: nowrap;
+}
+
+.affix svg {
+  display: block;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* Tabla de ledger: bandas alternas, números tabulares, sin bordes verticales. */
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+
+.ledger th {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.ledger td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+
+.ledger tbody tr:nth-child(odd) {
+  background: var(--band);
+}
+
+.ledger tbody tr:hover {
+  background: color-mix(in srgb, var(--seal) 7%, var(--surface));
+}
+
+.ledger .code {
+  color: var(--ink-soft);
+}
+
+/* Columna numérica: cifras alineadas para poder compararlas de un vistazo. */
+.ledger .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Estado: se lee por el texto, el color solo refuerza. */
+.tag {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tag-seal {
+  color: var(--seal);
+}
+
+.tag-ochre {
+  color: var(--ochre);
+}
+
+/* Enlace de texto dentro de un módulo. */
+.link {
+  color: var(--seal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Aviso a página completa (error de carga de un remote, vacío, etc.). */
+.notice {
+  border-left: 3px solid var(--ochre);
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+}
+
+.notice-seal {
+  border-left-color: var(--seal);
+}
+
+.notice-quiet {
+  border-left-color: var(--rule);
+}
+
+/* Línea de carga: renglón vacío del ledger mientras baja el remote. */
+.skeleton {
+  height: 0.85rem;
+  background: linear-gradient(90deg, var(--band), var(--paper), var(--band));
+  background-size: 200% 100%;
+  animation: ledger-wipe 1.4s ease-in-out infinite;
+}
+
+@keyframes ledger-wipe {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --- Movimiento ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

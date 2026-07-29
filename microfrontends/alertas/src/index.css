@@ -1,0 +1,3 @@
+@import "tailwindcss";
+/* Sistema visual compartido: @erp/ui (packages/ui). */
+@import "@erp/ui/theme.css";

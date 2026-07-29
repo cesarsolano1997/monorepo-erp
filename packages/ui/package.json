@@ -1,0 +1,14 @@
+{
+  "name": "@erp/ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "//": "Sin build: los consumidores (Vite) compilan la fuente TS directamente.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1"
+  }
+}

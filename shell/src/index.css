@@ -1,0 +1,7 @@
+@import "tailwindcss";
+/* Sistema visual compartido: @erp/ui (packages/ui). */
+@import "@erp/ui/theme.css";
+
+/* Federation no inyecta el CSS de un remote en la shell: Tailwind escanea
+   las fuentes de los remotes aquí para que sus utilidades queden en esta hoja. */
+@source "../../microfrontends";
