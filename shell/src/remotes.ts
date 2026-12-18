@@ -18,5 +18,10 @@ export const remotes: RemoteRoute[] = [
     label: 'Alertas',
     Component: lazy(() => import('alertas/App')),
   },
+  {
+    path: '/agenda',
+    label: 'Agenda',
+    Component: lazy(() => import('agenda/App')),
+  },
   // mfe:registry
 ]

@@ -252,7 +252,8 @@ h3 {
 }
 
 .field-control input,
-.field-control select {
+.field-control select,
+.field-control textarea {
   flex: 1;
   min-width: 0;
   padding: 0.4rem 0.1rem;
@@ -264,12 +265,22 @@ h3 {
   font-size: var(--t-base);
 }
 
+/* Texto redactado, no dato dictado: va en la tipografía de cuerpo y solo crece
+   a lo alto — ensancharlo rompería el renglón del campo. */
+.field-control textarea {
+  font-family: var(--font-body);
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .field-control input:focus,
-.field-control select:focus {
+.field-control select:focus,
+.field-control textarea:focus {
   outline: 0;
 }
 
-.field-control input::placeholder {
+.field-control input::placeholder,
+.field-control textarea::placeholder {
   color: color-mix(in srgb, var(--ink-soft) 55%, transparent);
 }
 

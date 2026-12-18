@@ -85,9 +85,24 @@ README raíz.
 |-----|--------|------|
 | shell | 5173 | dev |
 | shell (preview) | 4173 | preview |
-| 1er microfrontend | 5001 | preview |
-| 2º microfrontend | 5002 | preview |
-| … | 5001 + n | preview |
+| solicitudes | 5001 | preview |
+| alertas | 5002 | preview |
+| agenda | 5003 | preview |
+| siguiente microfrontend | 5001 + n | preview |
+
+## Comprobaciones
+
+Lógica pura, sin framework de tests: cada archivo `*.check.ts` se corre solo.
+
+```bash
+npx esbuild packages/ui/src/utils/digitsOnly.check.ts --bundle --platform=node | node
+npx esbuild microfrontends/agenda/src/agenda.check.ts --bundle --platform=node | node
+# la firma digital se comprueba con await de nivel superior → esm
+npx esbuild microfrontends/solicitudes/src/requests.check.ts --bundle --platform=node --format=esm | node --input-type=module
+```
+
+Los `*.check.ts` de un remote quedan fuera de su `build` (`exclude` en su
+`tsconfig.json`): no dependen de los tipos de Node.
 
 ## Errores comunes
 
@@ -97,3 +112,4 @@ README raíz.
 | 404 en `/assets/remoteEntry.js` | remote en `dev` en vez de `preview` | `preview`, no `dev` |
 | Pantalla en blanco / shell no carga | error de sintaxis en la shell (revisar `index.html`, consola) | corregir y reiniciar `npm run dev` |
 | Redirige a `/login` siempre | sin sesión | inicia sesión (login base: cualquier usuario/clave no vacíos) |
+| «Firmar y registrar» no hace nada (`crypto.subtle is undefined`) | la firma digital usa Web Crypto, que solo existe en contexto seguro | servir por `https://` o `localhost`; una IP por `http://` no vale |

@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
         remotes: {
           solicitudes: env.VITE_REMOTE_SOLICITUDES || 'http://localhost:5001/assets/remoteEntry.js',
           alertas: env.VITE_REMOTE_ALERTAS || 'http://localhost:5002/assets/remoteEntry.js',
+          agenda: env.VITE_REMOTE_AGENDA || 'http://localhost:5003/assets/remoteEntry.js',
           // mfe:remotes
         },
         shared: {

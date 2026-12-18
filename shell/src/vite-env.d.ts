@@ -12,4 +12,10 @@ declare module 'alertas/App' {
   export default App
 }
 
+declare module 'agenda/App' {
+  import type { ComponentType } from 'react'
+  const App: ComponentType
+  export default App
+}
+
 // mfe:declarations

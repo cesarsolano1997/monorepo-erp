@@ -36,8 +36,97 @@ microFrontend/
 │       ├── pages/Login.tsx
 │       └── components/RemoteBoundary.tsx  # aísla fallos de un remote
 └── microfrontends/         # REMOTES (créalos con scripts/new-mfe.sh)
-    └── solicitudes/        # ejemplo ya generado
+    ├── solicitudes/        # trámites de Secretaría Académica
+    │   └── src/
+    │       ├── App.tsx           # estado del módulo + rutas
+    │       ├── requests.ts       # DOMINIO: tipos, FORMS, FLOWS, firma, estado
+    │       ├── requests.check.ts # comprobación del dominio
+    │       ├── RequestList.tsx   # listado con filtros
+    │       ├── RequestForm.tsx   # formulario dinámico + firma
+    │       └── RequestDetail.tsx # flujo, seguimiento y decisiones
+    ├── alertas/            # avisos de tutoría y seguimiento
+    └── agenda/             # agenda del docente
+        └── src/
+            ├── agenda.ts     # fechas, plazos, tono y rejilla del calendario
+            └── Timetable.tsx # calendario semanal de cursos inscritos
 ```
+
+## Módulos
+
+| Módulo | Ruta | Puerto | Qué muestra |
+|---|---|---|---|
+| Solicitudes | `/solicitudes` | 5001 | Trámites de principio a fin: **formulario dinámico** por tipo, **firma digital**, **flujo de aprobación** y **seguimiento** del estado. |
+| Alertas | `/alertas` | 5002 | Alertas académicas por nivel (urgente · aviso · informativa). |
+| Agenda | `/agenda` | 5003 | Agenda del docente en **una sola pantalla**: **calendario semanal** de los cursos inscritos y compromisos —exámenes, entrega de notas, tutorías, reuniones y fechas límite— filtrables por tipo y ordenados por plazo. |
+
+### Solicitudes
+
+Rutas: `/` listado · `/nueva` alta · `/:folio` seguimiento.
+
+Todo el dominio vive en `src/requests.ts` (lógica pura, con su comprobación al
+lado); los componentes solo dibujan.
+
+| Función | Cómo está resuelta |
+|---|---|
+| **Formularios dinámicos** | `FORMS` declara los campos de cada tipo (`FieldSpec`: control, opciones, límite, obligatorio). `RequestForm` los dibuja a partir de esa tabla — añadir un tipo es añadir una entrada, no escribir JSX. Los controles son los del sistema (`Field`, `TextField`) y los nativos (`<select>`, `<input type="date">`, `<textarea>`); la validación es la del navegador (`required`, `maxLength`). |
+| **Flujo de aprobación** | `FLOWS` define las etapas por tipo (p. ej. Recepción → Revisión académica → Aprobación de Decanato → Resuelta). `applyAction` aplica la decisión: **aprobar** avanza de etapa y cierra en la última; **observar** deja la solicitud abierta sin mover la etapa; **rechazar** la cierra. Una solicitud cerrada no admite más pasos — el guard está en `applyAction`, no en los botones. |
+| **Firma digital** | `sign` sella el contenido con SHA-256 (Web Crypto) y `verify` lo recomprueba: el detalle muestra «Firma verificada» solo si los datos siguen siendo los firmados. Firma el solicitante al registrar y quien resuelve en cada etapa. **Es acuse de integridad, no de identidad** — eso exige claves del backend (PKI); cuando existan, se sustituye `sign` por la llamada al servicio. |
+| **Seguimiento** | El detalle muestra las etapas con su marca (cumplida · en curso · pendiente), el historial completo —fecha, etapa, decisión, responsable, observación y firma— y el listado trae columna de etapa y filtro por estado. |
+
+El estado vive en memoria (`useState` en `App.tsx`, semilla en `SEED`): se
+pierde al recargar hasta que haya backend.
+
+**Cómo circula una solicitud**
+
+```
+/nueva          FORMS[tipo] dibuja los campos
+                  ↓ firmar               sign(payload) → SHA-256
+                createRequest()          folio, etapa 0, estado «En trámite»
+/:folio         FLOWS[tipo] etapa a etapa
+                  ↓ aprobar / observar / rechazar (cada paso se firma)
+                applyAction()            avanza, deja abierta o cierra
+                                         cerrada ⇒ no admite más pasos
+```
+
+**Añadir un tipo de solicitud** — dos entradas en `requests.ts`, nada de JSX:
+
+```ts
+REQUEST_TYPES  // 1. el nombre
+FORMS['Nuevo tipo'] = [{ name: 'field', label: 'Campo', control: 'text', required: true }]
+FLOWS['Nuevo tipo'] = ['Recepción', 'Revisión académica', 'Resuelta']
+```
+
+`control` acepta `text · numeric · select · date · textarea`; `select` necesita
+`options`. TypeScript obliga a completar `FORMS` y `FLOWS` para cada tipo: si
+falta uno, el build falla.
+
+**Modelo** — `Request` (folio, tipo, estudiante, `data` del formulario,
+`stageIndex`, `status`, `history`, `signature`) · `Step` (etapa, decisión,
+responsable, fecha, observación, firma) · `Signature` (firmante, fecha, hash).
+Estados: `En trámite · Observada · Resuelta · Rechazada`; el tono visual de cada
+uno sale de `statusTone`.
+
+### Agenda
+
+No usa router: es una pantalla única, así que no define `<Route>` propias. La
+lógica vive aparte en `src/agenda.ts` con su comprobación al lado.
+
+**Calendario semanal** (`Timetable.tsx`) — rejilla de lunes a viernes, de 07:00
+a 20:00 en tramos de 20 min. Es una `<table>` de verdad: cada curso ocupa sus
+tramos con `rowSpan`, así el horario se lee igual con lector de pantalla que a
+simple vista, y no hay posicionamiento absoluto ni cálculo de píxeles. La
+columna del día actual va en `--band` y su cabecera lleva la etiqueta «Hoy».
+
+`layoutWeek(classes)` arma la matriz `[tramo][día]` y decide qué celda se
+dibuja: `{ class, span }` la que abre el curso, `'covered'` la que se comió el
+`rowSpan`, `'empty'` el hueco. Descarta lo que no cabe en la rejilla y, ante un
+solape, conserva el primer curso — dos clases a la misma hora el mismo día no
+deberían existir; si el backend las permite, ahí es donde toca partir la
+columna.
+
+**Plazos** — el tono de cada compromiso sale de `urgency`: ≤2 días `seal`,
+≤7 días `ochre`, el resto `quiet`. Los datos son de ejemplo (marcados
+`// ponytail:`) hasta que exista el backend.
 
 ## Lineamientos
 

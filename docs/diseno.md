@@ -118,6 +118,11 @@ que solo pone `className="btn"` añade una capa sin añadir nada.
 ante cualquier texto intermedio. El campo se queda en `text` y se filtra con
 `digitsOnly`, así `maxLength` sigue funcionando.
 
+Controles que no son `<input>` de texto van dentro de `<Field>` con el elemento
+nativo: `<select>`, `<input type="date">` y `<textarea>` (texto redactado — sale
+en tipografía de cuerpo y solo se estira a lo alto). No hay componente para
+ellos: `Field` ya pone la etiqueta, la regla y el foco.
+
 El renglón (`.field-control`) lleva la regla y el foco; el prefijo, el control y
 el sufijo comparten una sola línea de base. El foco engorda el subrayado con
 `box-shadow` para no desplazar 1px el contenido, y `:has(:focus-visible)` deja
